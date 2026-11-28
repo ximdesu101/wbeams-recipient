@@ -13,6 +13,7 @@ const RequestAccess = lazy(() => import("@/pages/auth/RequestAccess"));
 const Alert = lazy(() => import("@/pages/alerts/AlertPage"));
 const Reports = lazy(() => import("@/pages/reports/Reports"));
 const Feedback = lazy(() => import("@/pages/feedback/Feedback"));
+const Profile = lazy(() => import("@/pages/profile/Profile"));
 
 const withSuspense = (Component) => (
     <Suspense fallback={<PageLoader />}>
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
                     { path: "alert", element: withSuspense(Alert) },
                     { path: "reports", element: withSuspense(Reports) },
                     { path: "feedback", element: withSuspense(Feedback) },
+                    { path: "profile", element: withSuspense(Profile) },
                 ],
             },
         ],

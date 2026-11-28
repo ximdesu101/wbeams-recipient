@@ -25,7 +25,8 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { statusVariant } from "@/lib/helper";
+import { statusVariant, urgencyStyles } from "@/lib/helper";
+import { cn } from "@/lib/utils";
 import {
     Film,
     AudioLines,
@@ -130,7 +131,12 @@ const ReportCard = ({ report, onDelete, isDeleting = false }) => {
                                 <>
                                     {" "}
                                     •{" "}
-                                    <span className="capitalize">
+                                    <span
+                                        className={cn(
+                                            "capitalize",
+                                            urgencyStyles[report.urgency]?.text
+                                        )}
+                                    >
                                         {report.urgency}
                                     </span>
                                 </>

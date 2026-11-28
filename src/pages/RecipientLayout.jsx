@@ -1,18 +1,17 @@
-import { useMemo, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
     Bell,
-    LayoutDashboard,
     LogOut,
     MessageSquare,
     FileText,
-    Shield,
     UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Avatar,
     AvatarFallback,
+    AvatarImage,
 } from "@/components/ui/avatar";
 import {
     DropdownMenu,
@@ -56,6 +55,7 @@ const navItems = [
     { to: "/alert", label: "Alerts", icon: Bell },
     { to: "/reports", label: "Reports", icon: FileText },
     { to: "/feedback", label: "Feedback", icon: MessageSquare },
+    { to: "/profile", label: "Profile", icon: UserRound },
 ];
 
 export default function RecipientLayout() {
@@ -64,7 +64,20 @@ export default function RecipientLayout() {
     // One multiplexed SSE connection for the whole recipient app
     useRecipientSSEReady(1200);
 
-    const user = useMemo(() => getRecipientUser(), []);
+    const [user, setUser] = useState(getRecipientUser);
+
+    useEffect(() => {
+        const syncUser = () => setUser(getRecipientUser());
+
+        window.addEventListener("recipient-profile-updated", syncUser);
+        window.addEventListener("storage", syncUser);
+
+        return () => {
+            window.removeEventListener("recipient-profile-updated", syncUser);
+            window.removeEventListener("storage", syncUser);
+        };
+    }, []);
+
     const displayName =
         user?.name ||
         user?.full_name ||
@@ -94,7 +107,7 @@ export default function RecipientLayout() {
                         <span className="truncate font-semibold">NwSSU Alert</span>                                                            
                         <span className="truncate text-xs text-muted-foreground">Emergency Alert System</span>                                 
                     </div>                                                                                                                     
-                    <nav className="pointer-events-none absolute inset-x-0 top-0 flex h-14 items-center justify-center">
+                    <nav className="pointer-events-none absolute inset-x-0 top-0 hidden h-14 items-center justify-center sm:flex">
                         <div className="pointer-events-auto flex items-center gap-1 overflow-x-auto">
                             {navItems.map(({ to, label, icon: Icon }) => (
                                 <NavLink
@@ -110,7 +123,7 @@ export default function RecipientLayout() {
                                     }
                                 >
                                     <Icon className="size-4 shrink-0" />
-                                    <span className="hidden sm:inline">{label}</span>
+                                    <span>{label}</span>
                                 </NavLink>
                             ))}
                         </div>
@@ -124,6 +137,10 @@ export default function RecipientLayout() {
                                     className="h-10 gap-2 px-2 data-[state=open]:bg-muted"
                                 >
                                     <Avatar className="size-7">
+                                        <AvatarImage
+                                            src={user?.photo_url || undefined}
+                                            alt={displayName}
+                                        />
                                         <AvatarFallback>
                                             {getInitials(displayName, displayEmail)}
                                         </AvatarFallback>
@@ -145,7 +162,10 @@ export default function RecipientLayout() {
                                     </div>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem disabled className="gap-2">
+                                <DropdownMenuItem
+                                    className="gap-2"
+                                    onClick={() => navigate("/profile")}
+                                >
                                     <UserRound className="size-4" />
                                     Profile
                                 </DropdownMenuItem>
@@ -178,10 +198,49 @@ export default function RecipientLayout() {
                 </div>
             </header>
 
-            <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
+            <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 overflow-y-auto px-4 pb-24 pt-6 sm:px-6 sm:pb-6 sm:pt-6 lg:px-8">
                 <PendingAlertsDialog />
                 <Outlet />
             </main>
+
+            <nav
+                aria-label="Main navigation"
+                className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:hidden"
+            >
+                <div
+                    className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 pt-2"
+                    style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+                >
+                    {navItems.map(({ to, label, icon: Icon }) => (
+                        <NavLink
+                            key={to}
+                            to={to}
+                            className={({ isActive }) =>
+                                cn(
+                                    "flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors",
+                                    isActive
+                                        ? "text-primary"
+                                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                                )
+                            }
+                        >
+                            {({ isActive }) => (
+                                <>
+                                    <span
+                                        className={cn(
+                                            "flex size-9 items-center justify-center rounded-full transition-colors",
+                                            isActive ? "bg-primary/10" : "bg-transparent"
+                                        )}
+                                    >
+                                        <Icon className="size-5 shrink-0" />
+                                    </span>
+                                    <span>{label}</span>
+                                </>
+                            )}
+                        </NavLink>
+                    ))}
+                </div>
+            </nav>
         </div>
     );
 }

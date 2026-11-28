@@ -1,8 +1,10 @@
 import { Star } from "lucide-react";
 
-const StarRating = ({ value = 0, onChange, readOnly = false }) => {
+const StarRating = ({ value = 0, onChange, readOnly = false, size = "md" }) => {
+    const compact = size === "sm";
+
     return (
-        <div className="flex items-center gap-1.5">
+        <div className={`flex items-center ${compact ? "gap-0.5" : "gap-1.5"}`}>
             {[1, 2, 3, 4, 5].map((star) => {
                 const isActive = star <= value;
                 return (
@@ -16,7 +18,7 @@ const StarRating = ({ value = 0, onChange, readOnly = false }) => {
                         aria-readonly={readOnly}
                     >
                         <Star
-                            className={`h-7 w-7 ${isActive
+                            className={`${compact ? "h-4 w-4" : "h-7 w-7"} ${isActive
                                     ? "fill-yellow-400 text-yellow-400"
                                     : "fill-transparent text-muted-foreground"
                                 }`}

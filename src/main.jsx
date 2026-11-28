@@ -1,13 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
 import { router } from './route/routes'
 import { RouterProvider } from 'react-router-dom'
 import { TooltipProvider } from './components/ui/tooltip'
 import { ThemeProvider } from 'next-themes';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner"
+import MaintenanceGate from "@/components/common/MaintenanceGate"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,7 +24,9 @@ createRoot(document.getElementById('root')).render(
       <QueryClientProvider client={queryClient}>
         <Toaster richColors position="top-right" />
         <TooltipProvider delayDuration={0}>
-          <RouterProvider router={router} />
+          <MaintenanceGate>
+            <RouterProvider router={router} />
+          </MaintenanceGate>
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

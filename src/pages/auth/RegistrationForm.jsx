@@ -27,6 +27,7 @@ import {
     InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { PasswordStrength, isPasswordValid } from "@/components/password-strength";
 import {
     Tooltip,
     TooltipContent,
@@ -220,7 +221,7 @@ const RegistrationForm = ({ className, ...props }) => {
             <div className="absolute inset-0 bg-muted/80 z-5" />
 
             <div className="absolute inset-0 flex flex-col items-center justify-center p-6 md:p-10 z-10">
-                <div className="w-full max-w-sm">
+                <div className={cn("w-full", verified ? "max-w-md" : "max-w-sm")}>
                     <Card className="w-full">
                         <form
                             onSubmit={(e) => {
@@ -661,6 +662,7 @@ const RegistrationForm = ({ className, ...props }) => {
                                                                     })
                                                                 )}
                                                             />
+                                                            <PasswordStrength password={field.state.value} />
                                                         </Field>
                                                     )}
                                                 </form.Field>

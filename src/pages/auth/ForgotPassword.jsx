@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/input-group";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Spinner } from "@/components/ui/spinner";
+import { PasswordStrength, isPasswordValid } from "@/components/password-strength";
 import {
     resetRecipientPassword,
     sendRecipientPasswordResetCode,
@@ -146,6 +147,10 @@ const ForgotPassword = () => {
                         className="min-w-0 space-y-4"
                         onSubmit={(event) => {
                             event.preventDefault();
+                            if (!isPasswordValid(password)) {
+                                toast.error("Please meet all password requirements before continuing.");
+                                return;
+                            }
                             if (password !== passwordConfirmation) {
                                 toast.error("Passwords do not match.");
                                 return;
@@ -192,8 +197,8 @@ const ForgotPassword = () => {
                                     id="new-password"
                                     type={showPassword ? "text" : "password"}
                                     autoComplete="new-password"
-                                    minLength={8}
-                                    placeholder="At least 8 characters"
+                                    minLength={9}
+                                    placeholder="At least 9 characters"
                                     value={password}
                                     onChange={(event) => setPassword(event.target.value)}
                                     disabled={isPending}
@@ -211,6 +216,7 @@ const ForgotPassword = () => {
                                     </button>
                                 </InputGroupAddon>
                             </InputGroup>
+                            <PasswordStrength password={password} />
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="confirm-new-password">
@@ -222,7 +228,7 @@ const ForgotPassword = () => {
                                     id="confirm-new-password"
                                     type={showPasswordConfirmation ? "text" : "password"}
                                     autoComplete="new-password"
-                                    minLength={8}
+                                    minLength={9}
                                     placeholder="Enter your new password again"
                                     value={passwordConfirmation}
                                     onChange={(event) => setPasswordConfirmation(event.target.value)}

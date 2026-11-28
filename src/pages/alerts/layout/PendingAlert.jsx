@@ -29,9 +29,11 @@ const PendingAlertsDialog = () => {
         if (!isSuccess) return;
         const incoming = data?.data ?? [];
         setQueue((prev) => {
-            const existingIds = new Set(prev.map((a) => a.id));
-            const newAlerts = incoming.filter((a) => !existingIds.has(a.id));
-            return [...prev, ...newAlerts];
+            const incomingIds = new Set(incoming.map((a) => a.id));
+            const kept = prev.filter((a) => incomingIds.has(a.id));
+            const keptIds = new Set(kept.map((a) => a.id));
+            const newAlerts = incoming.filter((a) => !keptIds.has(a.id));
+            return [...kept, ...newAlerts];
         });
     }, [data, isSuccess]);
 

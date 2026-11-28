@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/field";
 import {
     InputGroup,
-    InputGroupInput,
     InputGroupTextarea,
 } from "@/components/ui/input-group";
 import {
@@ -32,7 +31,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -46,9 +44,10 @@ import {
 
 import { reportSchema } from "@/schemas/reportSchema";
 import { zodFieldValidator } from "@/lib/validators";
+import { cn } from "@/lib/utils";
 import { submitReport } from "@/services/reportService";
 import { LOCATION_NAMES } from "@/lib/campusLocations";
-import { urgencies } from "@/lib/helper";
+import { urgencies, urgencyStyles } from "@/lib/helper";
 import {
     useMediaAttachments,
     MediaFooterActions,
@@ -176,7 +175,7 @@ const SendReport = () => {
                             ? media.video.file
                             : new File(
                                   [media.video.file],
-                                  media.video.name || `recording-${Date.now()}.webm`,
+                                  media.video.name || "recording.webm",
                                   { type: media.video.file.type || "video/webm" }
                               );
                 }
@@ -186,7 +185,7 @@ const SendReport = () => {
                             ? media.voice.file
                             : new File(
                                   [media.voice.file],
-                                  media.voice.name || `voice-${Date.now()}.webm`,
+                                  media.voice.name || "voice.webm",
                                   { type: media.voice.file.type || "audio/webm" }
                               );
                 }
@@ -360,27 +359,55 @@ const SendReport = () => {
                                     disabled={isBusy}
                                     className="grid grid-cols-4 gap-2"
                                 >
-                                    {urgencies.map((option) => (
-                                        <FieldLabel
-                                            key={option.value}
-                                            htmlFor={`${option.value}-urgency`}
-                                        >
-                                            <Field
-                                                orientation="horizontal"
-                                                className="items-center justify-between rounded-md border"
+                                    {urgencies.map((option) => {
+                                        const styles =
+                                            urgencyStyles[option.value];
+                                        const selected =
+                                            field.state.value === option.value;
+
+                                        return (
+                                            <FieldLabel
+                                                key={option.value}
+                                                htmlFor={`${option.value}-urgency`}
+                                                onClick={() => {
+                                                    if (!isBusy) {
+                                                        field.handleChange(
+                                                            option.value
+                                                        );
+                                                    }
+                                                }}
+                                                className={cn(
+                                                    "cursor-pointer touch-manipulation select-none",
+                                                    "has-data-checked:border-transparent has-data-checked:bg-transparent dark:has-data-checked:border-transparent dark:has-data-checked:bg-transparent"
+                                                )}
                                             >
-                                                <FieldContent>
-                                                    <Label className="text-sm font-medium">
-                                                        {option.title}
-                                                    </Label>
-                                                </FieldContent>
-                                                <RadioGroupItem
-                                                    id={`${option.value}-urgency`}
-                                                    value={option.value}
-                                                />
-                                            </Field>
-                                        </FieldLabel>
-                                    ))}
+                                                <Field
+                                                    orientation="horizontal"
+                                                    className={cn(
+                                                        "items-center justify-between rounded-md border",
+                                                        styles.option,
+                                                        selected && styles.selected,
+                                                        isBusy &&
+                                                            "cursor-not-allowed opacity-60"
+                                                    )}
+                                                >
+                                                    <FieldContent>
+                                                        <span className="text-sm font-medium">
+                                                            {option.title}
+                                                        </span>
+                                                    </FieldContent>
+                                                    <RadioGroupItem
+                                                        id={`${option.value}-urgency`}
+                                                        value={option.value}
+                                                        className={cn(
+                                                            "after:hidden",
+                                                            styles.radio
+                                                        )}
+                                                    />
+                                                </Field>
+                                            </FieldLabel>
+                                        );
+                                    })}
                                 </RadioGroup>
                                 <FieldError
                                     errors={field.state.meta.errors.map(

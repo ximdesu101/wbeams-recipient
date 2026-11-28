@@ -2,39 +2,68 @@ import { useEffect, useState, useRef } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { RecipientMe } from "@/services/authService";
 
+function getCachedRecipient() {
+    try {
+        return JSON.parse(localStorage.getItem("recipient") || "{}");
+    } catch {
+        return {};
+    }
+}
+
 const AuthProtector = () => {
     const [invalid, setInvalid] = useState(false);
     const hasToken = !!localStorage.getItem("recipient_token");
     const validatingRef = useRef(false);
 
     const validateAuth = async () => {
-        if (validatingRef.current) return; 
+        if (validatingRef.current) return true;
         validatingRef.current = true;
 
         const token = localStorage.getItem("recipient_token");
         if (!token) {
-            setInvalid(true);
             validatingRef.current = false;
-            return;
+            return false;
         }
 
         try {
-            await RecipientMe();
+            const data = await RecipientMe();
+            const nextRecipient = {
+                ...getCachedRecipient(),
+                ...(data.data || {}),
+            };
+
+            localStorage.setItem("recipient", JSON.stringify(nextRecipient));
+            window.dispatchEvent(
+                new CustomEvent("recipient-profile-updated", { detail: nextRecipient }),
+            );
+
+            return true;
         } catch (error) {
-            localStorage.removeItem("recipient_token");
-            localStorage.removeItem("recipient");
-            setInvalid(true);
+            if (error.response?.status === 401) {
+                localStorage.removeItem("recipient_token");
+                localStorage.removeItem("recipient");
+                return false;
+            }
+            return true;
         } finally {
             validatingRef.current = false;
         }
     };
 
     useEffect(() => {
-        validateAuth();
+        validateAuth().then((valid) => {
+            if (!valid) {
+                setInvalid(true);
+            }
+        });
 
         const handlePageShow = (event) => {
             if (event.persisted) {
-                validateAuth();
+                validateAuth().then((valid) => {
+                    if (!valid) {
+                        setInvalid(true);
+                    }
+                });
             }
         };
 
