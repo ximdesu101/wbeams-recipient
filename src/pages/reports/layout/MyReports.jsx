@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -8,6 +8,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
     deleteRecipientReport,
@@ -19,10 +20,12 @@ import EmptyReports from "./EmptyReports";
 
 const MyReports = () => {
     const queryClient = useQueryClient();
+    const [page, setPage] = useState(1);
 
     const { data, isLoading } = useQuery({
-        queryKey: ["recipient-reports"],
-        queryFn: getRecipientReports,
+        queryKey: ["recipient-reports", page],
+        queryFn: () => getRecipientReports(page),
+        placeholderData: (previousData) => previousData,
     });
 
     const deleteMutation = useMutation({
@@ -40,6 +43,8 @@ const MyReports = () => {
     });
 
     const reports = useMemo(() => data?.data ?? [], [data]);
+    const currentPage = data?.current_page ?? page;
+    const lastPage = data?.last_page ?? 1;
 
     return (
         <Card>
@@ -54,17 +59,40 @@ const MyReports = () => {
                 ) : reports.length === 0 ? (
                     <EmptyReports />
                 ) : (
-                    reports.map((report) => (
-                        <ReportCard
-                            key={report.id}
-                            report={report}
-                            isDeleting={
-                                deleteMutation.isPending &&
-                                deleteMutation.variables === report.id
-                            }
-                            onDelete={(r) => deleteMutation.mutate(r.id)}
-                        />
-                    ))
+                    <>
+                        {reports.map((report) => (
+                            <ReportCard
+                                key={report.id}
+                                report={report}
+                                isDeleting={
+                                    deleteMutation.isPending &&
+                                    deleteMutation.variables === report.id
+                                }
+                                onDelete={(r) => deleteMutation.mutate(r.id)}
+                            />
+                        ))}
+                        {lastPage > 1 ? (
+                            <div className="flex items-center justify-between gap-2 pt-2">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                    disabled={currentPage <= 1}
+                                >
+                                    Previous
+                                </Button>
+                                <span className="text-sm text-muted-foreground">
+                                    Page {currentPage} of {lastPage}
+                                </span>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
+                                    disabled={currentPage >= lastPage}
+                                >
+                                    Next
+                                </Button>
+                            </div>
+                        ) : null}
+                    </>
                 )}
             </CardContent>
         </Card>

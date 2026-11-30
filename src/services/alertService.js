@@ -1,7 +1,9 @@
 import api from "@/lib/axios";
 
-export const getRecipientAlerts = async () => {
-    const response = await api.get("/recipient/alerts");
+export const getRecipientAlerts = async (page = 1, perPage = 20) => {
+    const response = await api.get("/recipient/alerts", {
+        params: { page, per_page: perPage },
+    });
     return response.data;
 };
 
