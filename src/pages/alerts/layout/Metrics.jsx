@@ -11,13 +11,15 @@ import {
     FileText,
     ClockAlert,
 } from "lucide-react";
-import { getRecipientAlerts } from "@/services/alertService";
+import { getRecipientAlerts, getUnreadAlertCount } from "@/services/alertService";
 import { getRecipientReports } from "@/services/reportService";
 
 const Metrics = () => {
+    // Use the paginator's `total` field for the real alert count —
+    // not the length of the first page.
     const { data: alertsData, isLoading: alertsLoading } = useQuery({
-        queryKey: ["recipient-alerts"],
-        queryFn: getRecipientAlerts,
+        queryKey: ["recipient-alerts", 1],
+        queryFn: () => getRecipientAlerts(1),
         staleTime: 15_000,
     });
 
@@ -27,18 +29,14 @@ const Metrics = () => {
         staleTime: 15_000,
     });
 
-    const alerts = useMemo(
-        () => (Array.isArray(alertsData?.data) ? alertsData.data : []),
-        [alertsData]
-    );
+    const totalAlerts = alertsData?.total ?? alertsData?.meta?.total ?? 0;
 
     const reports = useMemo(
         () => (Array.isArray(reportsData?.data) ? reportsData.data : []),
         [reportsData]
     );
 
-    const totalAlerts = alerts.length;
-    const myReports = reports.length;
+    const myReports = reportsData?.total ?? reportsData?.meta?.total ?? reports.length;
     const pendingReports = reports.filter(
         (r) => String(r.status ?? "pending").toLowerCase() === "pending"
     ).length;
