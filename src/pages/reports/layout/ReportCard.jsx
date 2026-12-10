@@ -105,11 +105,39 @@ function CollapsibleVoice({ src }) {
     );
 }
 
+function CollapsibleReason({ reason }) {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <div className="overflow-hidden rounded-xl border border-red-200 bg-red-50">
+            <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-red-700 transition-colors hover:bg-red-100/60"
+                aria-expanded={open}
+            >
+                <span>Reason for rejection</span>
+                {open ? (
+                    <ChevronDown className="h-4 w-4 shrink-0" />
+                ) : (
+                    <ChevronRight className="h-4 w-4 shrink-0" />
+                )}
+            </button>
+            {open && (
+                <div className="border-t border-red-200 px-3 py-2 text-sm text-red-700/90 break-words">
+                    {reason}
+                </div>
+            )}
+        </div>
+    );
+}
+
 const ReportCard = ({ report, onDelete, isDeleting = false }) => {
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     const hasVideo = Boolean(report.video_url || report.has_video);
     const hasVoice = Boolean(report.voice_url || report.has_voice);
+    const rejectionReason = report.rejection_reason;
 
     const handleConfirmDelete = () => {
         onDelete?.(report);
@@ -183,8 +211,12 @@ const ReportCard = ({ report, onDelete, isDeleting = false }) => {
                     </CardAction>
                 </CardHeader>
 
-                {(hasVideo || hasVoice) && (
+                {(hasVideo || hasVoice || (report.status === "rejected" && rejectionReason)) && (
                     <CardContent className="grid gap-2 pt-0">
+                        {report.status === "rejected" && rejectionReason && (
+                            <CollapsibleReason reason={rejectionReason} />
+                        )}
+
                         {report.video_url && (
                             <CollapsibleVideo src={report.video_url} />
                         )}

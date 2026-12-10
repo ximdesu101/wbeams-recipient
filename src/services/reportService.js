@@ -74,11 +74,6 @@ export const submitReport = async (data) => {
     return response.data;
 };
 
-export const submitEmergencySos = async (data) => {
-    const response = await api.post("/recipient/emergency-sos", data);
-    return response.data;
-};
-
 export const getRecipientReports = async (page = 1, perPage = 20) => {
     const response = await api.get("/recipient/reports", {
         params: { page, per_page: perPage },

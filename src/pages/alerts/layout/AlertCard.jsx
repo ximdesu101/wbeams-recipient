@@ -24,17 +24,17 @@ const AlertCard = ({ alert, onAcknowledge, isAcknowledging }) => {
     }[alert.severity?.toLowerCase()] ?? "";
 
     return (
-        <Card className={severityCardClass}>
-            <CardHeader>
-                <div className="flex justify-between">
-                    <CardTitle className="text-2xl">{alert.title}</CardTitle>
-                    <CardDescription className="text-white my-auto">
-                        {timeAgo(alert.sent_at)}          
-                    </CardDescription>                    
+        <Card className={`${severityCardClass} min-w-0 overflow-hidden`}>
+            <CardHeader className="min-w-0">
+                <div className="flex items-start justify-between gap-3">
+                    <CardTitle className="min-w-0 break-words text-2xl">{alert.title}</CardTitle>
+                    <CardDescription className="my-auto shrink-0 text-white">
+                        {timeAgo(alert.sent_at)}
+                    </CardDescription>
                 </div>
-                <CardDescription className="text-white">
-                    {alert.message}                                   
-                </CardDescription>                                    
+                <CardDescription className="max-w-full whitespace-pre-wrap break-all text-white">
+                    {alert.message}
+                </CardDescription>
             </CardHeader>
 
             {alert.response_instructions?.length > 0 && (

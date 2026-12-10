@@ -60,7 +60,7 @@ const PendingAlertsDialog = () => {
 
     return (
         <AlertDialog open modal>
-            <AlertDialogContent>
+            <AlertDialogContent className="max-h-[85vh] overflow-y-auto overflow-x-hidden">
                 <AlertCard
                     alert={currentAlert}
                     variant="dialog"
